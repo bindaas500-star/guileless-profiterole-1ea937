@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaskFlow Earn</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6d5bd0">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+
+<meta name="google-adsense-account" content="ca-pub-9713902784355107">
+<!-- Google AdSense verification -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9713902784355107" crossorigin="anonymous"></script>
+
+
+</head>
+<body>
+
+<!-- ===== AUTH SCREEN ===== -->
+<div id="auth-screen" class="screen">
+  <div class="auth-card">
+    <h1 class="logo">TaskFlow <span>Earn</span></h1>
+    <p class="subtitle" id="auth-subtitle">Log in to continue</p>
+
+    <input type="email" id="auth-email" placeholder="Email" />
+    <input type="password" id="auth-password" placeholder="Password" />
+    <input type="text" id="auth-referral" placeholder="Referral code (optional)" class="hidden" />
+
+    <button id="auth-submit-btn" class="btn-primary">Log In</button>
+    <p class="auth-toggle">
+      <span id="auth-toggle-text">No account?</span>
+      <a href="#" id="auth-toggle-link">Sign up</a>
+    </p>
+    <p class="error-text" id="auth-error"></p>
+  </div>
+  <p class="footer-links">
+    <a href="about.html">About</a> · <a href="privacy.html">Privacy Policy</a> · <a href="terms.html">Terms</a>
+  </p>
+</div>
+
+<!-- ===== APP SHELL (hidden until logged in) ===== -->
+<div id="app-shell" class="screen hidden">
+
+  <header class="topbar">
+    <h1 class="logo-small">TaskFlow <span>Earn</span></h1>
+    <div class="topbar-right">
+      <div class="coin-badge">🪙 <span id="header-coins">0</span></div>
+      <button id="profile-btn" class="logout-icon-btn">👤</button>
+    </div>
+  </header>
+
+  <main id="main-content">
+
+    <!-- HOME / TASKS VIEW -->
+    <section id="view-home" class="view">
+      <div class="greeting-row">
+        <div class="greeting-left">
+          <div class="greeting-avatar" id="greeting-avatar">👤</div>
+          <div class="greeting-text">
+            <p class="hello">Hello, <span id="home-first-name">User</span> 👋</p>
+            <p class="welcome" id="home-welcome-name">Welcome Back!</p>
+            <p class="hero-sub-small">Earn More, Achieve More</p>
+          </div>
+        </div>
+        <button class="bell-btn" id="bell-btn">🔔</button>
+      </div>
+
+      <div class="hero-banner">
+        <p class="hero-eyebrow">Earn Money</p>
+        <h3 class="hero-title">Your Way</h3>
+        <p class="hero-sub">Complete tasks, earn real rewards</p>
+        <button class="hero-cta" id="hero-start-btn">Start Earning →</button>
+        <div class="hero-graphic">🎁💰</div>
+      </div>
+
+      <div class="balance-card">
+        <div>
+          <p class="balance-label">Total Balance <button id="balance-eye-btn" class="eye-btn">👁️</button></p>
+          <p class="balance-amount"><span id="home-balance-num">0</span> 🪙</p>
+          <p class="balance-today" id="balance-today-line">↗ +0 (Today)</p>
+        </div>
+        <button class="balance-withdraw-btn" id="home-withdraw-btn">👛 Withdraw</button>
+      </div>
+
+      <div class="icon-grid">
+        <button class="icon-grid-btn" id="ig-bonus-btn">
+          <span class="icon-grid-emoji ig-bonus">🔥</span>
+          <span class="icon-grid-label">Daily Bonus</span>
+        </button>
+        <button class="icon-grid-btn" id="ig-tasks-btn">
+          <span class="icon-grid-emoji ig-tasks">📋</span>
+          <span class="icon-grid-label">Tasks</span>
+        </button>
+        <button class="icon-grid-btn" id="ig-invite-btn">
+          <span class="icon-grid-emoji ig-invite">👥</span>
+          <span class="icon-grid-label">Invite &amp; Earn</span>
+        </button>
+        <button class="icon-grid-btn" id="ig-ranks-btn">
+          <span class="icon-grid-emoji ig-ranks">🏆</span>
+          <span class="icon-grid-label">Leaderboard</span>
+        </button>
+      </div>
+
+      <div class="premium-banner" id="premium-banner-btn">
+        <span class="premium-crown">👑</span>
+        <div class="premium-text">
+          <p class="premium-title">Go Premium 👑</p>
+          <p class="premium-sub">Unlock Exclusive Tasks &amp; Higher Rewards</p>
+        </div>
+        <button class="premium-cta">Upgrade Now →</button>
+      </div>
+
+      <div id="streak-card" class="streak-card">
+        <div class="streak-header">
+          <span class="streak-title">🔥 Daily Streak</span>
+          <span class="streak-day" id="streak-day-label">Day 1</span>
+        </div>
+        <div class="streak-days" id="streak-days-row"></div>
+        <button id="streak-claim-btn" class="btn-primary streak-claim-btn">Claim Today's Reward</button>
+      </div>
+
+      <div class="tasks-heading-row">
+        <h2 id="tasks-section-heading">Today's Tasks</h2>
+        <span class="view-all-link">View All ›</span>
+      </div>
+      <div id="task-list" class="task-list"></div>
+    </section>
+
+    <!-- WALLET VIEW -->
+    <section id="view-wallet" class="view hidden">
+      <h2>Wallet</h2>
+      <div class="wallet-balance-card">
+        <p class="label">Available Balance</p>
+        <p class="big-number"><span id="wallet-coins">0</span> coins</p>
+        <p class="sub-note" id="wallet-pkr-note"></p>
+      </div>
+
+      <form id="withdraw-form" class="withdraw-form">
+        <h3>Request Withdrawal</h3>
+        <input type="number" id="withdraw-amount" placeholder="Amount in coins" min="1" required />
+        <select id="withdraw-method" required>
+          <option value="">Select method</option>
+          <option value="EasyPaisa">EasyPaisa</option>
+          <option value="JazzCash">JazzCash</option>
+          <option value="Bank Transfer">Bank Transfer</option>
+        </select>
+        <input type="text" id="withdraw-account-name" placeholder="Account holder name" required />
+        <input type="text" id="withdraw-account-number" placeholder="Account / mobile number" required />
+        <button type="submit" class="btn-primary">Submit Request</button>
+        <p class="error-text" id="withdraw-error"></p>
+      </form>
+
+      <h3 class="section-title">Your Requests</h3>
+      <div id="my-withdrawals" class="withdrawal-list"></div>
+    </section>
+
+    <!-- PREMIUM VIEW -->
+    <section id="view-premium" class="view hidden">
+      <button class="back-arrow-btn" id="premium-back-btn">← Back to Home</button>
+      <h2>👑 Go Premium</h2>
+
+      <div id="premium-active-card" class="premium-active-card hidden">
+        <span class="premium-crown-big">👑</span>
+        <p class="premium-active-title">You're a Premium Member!</p>
+        <p class="sub-note">Enjoy exclusive tasks and higher rewards.</p>
+      </div>
+
+      <div id="premium-purchase-block">
+        <div class="premium-plan-card">
+          <p class="premium-plan-price">Rs. 200 <span>/ one-time</span></p>
+          <ul class="premium-benefits-list">
+            <li>✅ Unlock exclusive high-reward tasks</li>
+            <li>✅ Premium badge on your profile</li>
+            <li>✅ Priority withdrawal review</li>
+          </ul>
+        </div>
+
+        <p class="sub-note">To unlock Premium, send Rs. 200 to the account below via EasyPaisa/JazzCash, then submit your payment details for review.</p>
+        <div class="refer-code-box" style="margin-bottom:16px;">
+          <span id="premium-pay-account">EasyPaisa: 03227943513 (Imran Farooq)</span>
+        </div>
+
+        <form id="premium-request-form" class="withdraw-form">
+          <input type="text" id="premium-sender-name" placeholder="Your name (used to send payment)" required />
+          <input type="text" id="premium-txn-id" placeholder="Transaction ID / Screenshot reference" required />
+          <button type="submit" class="btn-primary">Submit for Review</button>
+          <p class="error-text" id="premium-request-error"></p>
+        </form>
+
+        <div id="premium-pending-note" class="mystery-result hidden" style="margin-top:14px;">
+          ⏳ Your Premium request is under review. We'll notify you once approved.
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN VIEW -->
+    <section id="view-admin" class="view hidden">
+      <button class="back-arrow-btn" id="admin-back-btn">← Back to Profile</button>
+      <h2>Admin Panel</h2>
+      <p class="sub-note">Review and process withdrawal requests. Approving here does NOT send money automatically — you must pay the user manually via EasyPaisa/JazzCash/Bank first, then mark as completed.</p>
+      <div id="admin-stats" class="stats-row"></div>
+      <div id="admin-withdrawals" class="withdrawal-list"></div>
+
+      <h3 class="section-title">👑 Premium Requests</h3>
+      <p class="sub-note">Only approve once you've confirmed the Rs. 200 payment was actually received.</p>
+      <div id="admin-premium-requests" class="withdrawal-list"></div>
+    </section>
+
+    <!-- REFER VIEW -->
+    <section id="view-refer" class="view hidden">
+      <button class="back-arrow-btn" id="refer-back-btn">← Back to Profile</button>
+      <h2>Refer & Earn</h2>
+      <div class="refer-card">
+        <div class="refer-icon">🎁</div>
+        <p class="refer-title">Invite friends, earn <strong>50 coins</strong> each!</p>
+        <p class="sub-note">Share your code below. When a friend signs up using it, you both get bonus coins.</p>
+        <div class="refer-code-box">
+          <span id="refer-code-text">------</span>
+          <button id="copy-refer-btn" class="copy-btn">Copy</button>
+        </div>
+        <button id="share-refer-btn" class="btn-primary share-refer-btn">📤 Share Invite Link</button>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box"><div class="num" id="refer-count">0</div><div class="lbl">FRIENDS JOINED</div></div>
+        <div class="stat-box"><div class="num" id="refer-earned">0</div><div class="lbl">COINS EARNED</div></div>
+      </div>
+    </section>
+
+    <!-- RANKS VIEW -->
+    <section id="view-ranks" class="view hidden">
+      <h2>Leaderboard</h2>
+      <p class="sub-note">Top earners this all time. Keep completing tasks to climb up!</p>
+      <div id="leaderboard-list" class="leaderboard-list"></div>
+    </section>
+
+    <!-- GAMES VIEW -->
+    <section id="view-games" class="view hidden">
+      <h2>🎡 Spin & Win</h2>
+      <p class="sub-note">One free spin every day. Good luck!</p>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer">▼</div>
+        <div class="wheel" id="spin-wheel">
+          <span class="wheel-label" style="--i:0">5</span>
+          <span class="wheel-label" style="--i:1">10</span>
+          <span class="wheel-label" style="--i:2">5</span>
+          <span class="wheel-label" style="--i:3">25</span>
+          <span class="wheel-label" style="--i:4">5</span>
+          <span class="wheel-label" style="--i:5">50</span>
+          <span class="wheel-label" style="--i:6">5</span>
+          <span class="wheel-label" style="--i:7">15</span>
+        </div>
+      </div>
+      <button id="spin-btn" class="btn-primary spin-btn">Spin the Wheel</button>
+      <div id="spin-result" class="mystery-result hidden"></div>
+
+      <h2 class="section-title">🎁 Mystery Box</h2>
+      <p class="sub-note">Pick a box for a chance at bonus coins. You get <strong>3 free plays</strong> every day!</p>
+      <div class="plays-left-badge">Plays left today: <span id="plays-left-num">3</span> / 3</div>
+      <div class="mystery-box-grid" id="mystery-box-grid">
+        <button class="mystery-box" data-box="0">🎁</button>
+        <button class="mystery-box" data-box="1">🎁</button>
+        <button class="mystery-box" data-box="2">🎁</button>
+      </div>
+      <div id="mystery-result" class="mystery-result hidden"></div>
+    </section>
+
+    <!-- PROFILE VIEW -->
+    <section id="view-profile" class="view hidden">
+      <h2>Profile</h2>
+      <div class="profile-card" id="profile-cover" style="background-image:none;">
+        <button class="cover-edit-btn" id="cover-edit-btn">📷 Change Cover</button>
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar" id="profile-avatar">👤</div>
+          <button class="avatar-edit-btn" id="avatar-edit-btn">✏️</button>
+        </div>
+        <p class="profile-email" id="profile-email">—</p>
+        <p class="sub-note" id="profile-joined">—</p>
+      </div>
+      <input type="file" id="avatar-file-input" accept="image/*" class="hidden" />
+      <input type="file" id="cover-file-input" accept="image/*" class="hidden" />
+      <div class="stats-row">
+        <div class="stat-box"><div class="num" id="profile-coins">0</div><div class="lbl">COINS</div></div>
+        <div class="stat-box"><div class="num" id="profile-tasks">0</div><div class="lbl">TASKS DONE</div></div>
+      </div>
+      <button id="profile-refer-btn" class="profile-menu-btn">👥 Refer &amp; Earn <span class="chevron">›</span></button>
+      <button id="profile-admin-btn" class="profile-menu-btn hidden">🛡️ Admin Panel <span class="chevron">›</span></button>
+      <button id="logout-btn" class="logout-full-btn">🚪 Log Out</button>
+    </section>
+
+  </main>
+
+  <!-- AD SLOT: shows during a task's timer -->
+  <div id="ad-slot" class="ad-slot hidden">
+    <p class="ad-label">Advertisement</p>
+    <!--
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+         data-ad-slot="XXXXXXXXXX"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+    <div class="ad-placeholder">Real ad will appear here once AdSense is connected</div>
+  </div>
+
+  <!-- TASK RUNNING MODAL -->
+  <div id="task-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3 id="task-modal-title"></h3>
+      <div class="timer-circle"><span id="task-timer">0</span>s</div>
+      <p class="sub-note">Please wait for the timer to finish</p>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="home"><span class="nav-icon-circle">🏠</span><span>Home</span></button>
+    <button class="nav-btn" data-view="games"><span class="nav-icon-circle">🎮</span><span>Games</span></button>
+    <button class="nav-btn nav-btn-elevated" data-view="wallet"><span class="nav-icon-circle nav-icon-elevated">💰</span><span>Wallet</span></button>
+    <button class="nav-btn" data-view="ranks"><span class="nav-icon-circle">🏆</span><span>Ranks</span></button>
+    <button class="nav-btn" data-view="profile"><span class="nav-icon-circle">👤</span><span>Profile</span></button>
+  </nav>
+
+</div>
+
+<!-- ⬇️ Firebase SDKs (free tier) ⬇️ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script src="firebase-config.js"></script>
+<script src="app.js"></script>
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  }
+</script>
+</body>
+</html>
